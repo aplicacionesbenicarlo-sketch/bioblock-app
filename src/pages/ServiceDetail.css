@@ -1,0 +1,109 @@
+.sd-container { padding-top: 1.5rem; }
+
+.sd-header { margin-bottom: 1.5rem; }
+.sd-back {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  background: none; border: none; color: var(--color-text-muted);
+  font-size: 0.875rem; cursor: pointer; padding: 0; margin-bottom: 0.5rem;
+}
+.sd-title-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.sd-title-row h2 { font-size: 1.6rem; color: var(--color-primary); }
+.sd-subtitle { color: var(--color-text-muted); font-size: 0.9rem; }
+
+.sd-status-badge {
+  font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.75rem;
+  border-radius: 99px; white-space: nowrap;
+}
+.sd-status-badge.active  { background: rgba(34,197,94,0.12); color: var(--color-success); }
+.sd-status-badge.closed  { background: rgba(100,116,139,0.12); color: var(--color-text-muted); }
+
+/* Info card */
+.sd-info { padding: 1.25rem; }
+.sd-info-row {
+  display: flex; gap: 0.75rem; padding: 0.4rem 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.875rem;
+}
+.sd-info-row:last-child { border-bottom: none; }
+.sd-info-label { font-weight: 600; color: var(--color-text-muted); min-width: 70px; flex-shrink: 0; }
+.sd-info-value { color: var(--color-text-main); }
+
+/* Sección título */
+.sd-section-title {
+  font-size: 1.1rem; font-weight: 700; color: var(--color-primary);
+  margin: 1rem 0 0.5rem;
+}
+
+/* Doc cards */
+.sd-doc-card {
+  padding: 1rem 1.25rem; margin-bottom: 0.75rem;
+  transition: transform 0.15s;
+}
+.sd-doc-card.done    { border-left: 4px solid var(--color-success); }
+.sd-doc-card.pending { border-left: 4px solid var(--color-border); opacity: 0.85; }
+
+.sd-doc-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.sd-doc-title  { display: flex; gap: 0.75rem; align-items: flex-start; }
+.sd-doc-icon   { font-size: 1.3rem; flex-shrink: 0; margin-top: 0.1rem; }
+.sd-doc-title strong { font-size: 0.95rem; }
+.sd-doc-meta   { font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.15rem; }
+
+.sd-doc-actions { display: flex; gap: 0.4rem; flex-shrink: 0; margin-left: 0.5rem; }
+.sd-doc-btn {
+  display: flex; align-items: center; gap: 0.3rem;
+  background: rgba(255,255,255,0.7); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); padding: 0.35rem 0.6rem;
+  font-size: 0.75rem; font-weight: 600; cursor: pointer; color: var(--color-text-main);
+  transition: all 0.15s;
+}
+.sd-doc-btn:hover { background: white; border-color: var(--color-primary-light); }
+
+.sd-doc-pending-msg {
+  font-size: 0.8rem; color: var(--color-text-muted);
+  margin-top: 0.5rem; padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Ticket */
+.sd-ticket-section { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--color-border); }
+.sd-ticket-hint {
+  font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 0.75rem;
+}
+.sd-ticket-btn { gap: 0.5rem; }
+
+.sd-ticket-preview { display: flex; flex-direction: column; gap: 0.75rem; }
+.sd-ticket-img {
+  width: 100%; max-height: 280px; object-fit: contain;
+  border-radius: var(--radius-md); border: 1px solid var(--color-border);
+  background: #f8fafc;
+}
+.sd-ticket-btns { display: flex; gap: 0.5rem; }
+.sd-ticket-btns .btn-outline { flex: 1; font-size: 0.9rem; }
+.sd-ticket-btns .btn-primary { flex: 1.5; }
+
+/* Cerrar servicio */
+.sd-close-section { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem; }
+.sd-close-checklist { padding: 1rem 1.25rem; }
+.sd-close-checklist.ready { border: 2px solid var(--color-success); }
+.sd-close-title { font-weight: 700; margin-bottom: 0.5rem; }
+.sd-mini-checklist { display: flex; gap: 1.25rem; font-size: 0.875rem; }
+
+/* Cerrado banner */
+.sd-closed-banner {
+  display: flex; gap: 1rem; align-items: flex-start; padding: 1.25rem;
+  background: rgba(22,163,74,0.06); border: 1px solid rgba(22,163,74,0.25);
+}
+.sd-closed-banner p { font-size: 0.85rem; color: var(--color-text-muted); margin-top: 0.2rem; }
+
+/* Spinner */
+.loading-spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary-light);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 1rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

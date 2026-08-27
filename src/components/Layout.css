@@ -1,0 +1,270 @@
+/* ══════════════════════════════════════
+   LAYOUT ROOT — Desktop sidebar + Mobile bottom nav
+   ══════════════════════════════════════ */
+
+.layout-root {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* ── MAIN CONTENT ── */
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  /* Mobile: leave room for bottom nav */
+  padding-bottom: 80px;
+}
+
+/* ══════════════════════════════════════
+   SIDEBAR — Desktop (≥ 768px)
+   ══════════════════════════════════════ */
+.sidebar {
+  display: none; /* Hidden on mobile */
+}
+
+/* ══════════════════════════════════════
+   BOTTOM NAV — Mobile (< 768px)
+   ══════════════════════════════════════ */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 68px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(226, 232, 240, 0.8);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 var(--space-2);
+  z-index: 100;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  gap: 3px;
+  flex: 1;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  padding: 0.5rem 0;
+}
+
+.nav-item.active {
+  color: var(--color-primary);
+}
+
+.nav-item.active svg {
+  filter: drop-shadow(0 2px 4px rgba(22, 101, 52, 0.3));
+}
+
+/* Scan FAB */
+.nav-item-scan-container {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.nav-item-scan {
+  position: absolute;
+  bottom: 8px;
+  background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(22, 101, 52, 0.45), 0 0 0 4px rgba(255,255,255,0.95);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-item-scan:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 8px 22px rgba(22, 101, 52, 0.5), 0 0 0 4px rgba(255,255,255,0.95);
+}
+
+.nav-item-scan:active {
+  transform: scale(0.94);
+}
+
+/* ══════════════════════════════════════
+   DESKTOP BREAKPOINT (≥ 768px)
+   ══════════════════════════════════════ */
+@media (min-width: 768px) {
+  .layout-root {
+    flex-direction: row;
+  }
+
+  /* Hide mobile bottom nav on desktop */
+  .bottom-nav {
+    display: none;
+  }
+
+  /* Show sidebar */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    min-width: 260px;
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(226, 232, 240, 0.7);
+    box-shadow: 2px 0 20px rgba(0, 0, 0, 0.04);
+    padding: var(--space-6) var(--space-4);
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  /* Main content fills remaining space, no bottom padding */
+  .main-content {
+    padding-bottom: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  /* Brand in sidebar */
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .sidebar-brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-glow);
+    flex-shrink: 0;
+  }
+
+  .sidebar-brand-name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--color-primary);
+  }
+
+  /* Nav items in sidebar */
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+  }
+
+  .sidebar-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-lg);
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .sidebar-nav-item:hover {
+    background: rgba(22, 101, 52, 0.06);
+    color: var(--color-primary);
+    transform: translateX(3px);
+  }
+
+  .sidebar-nav-item.active {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(22, 101, 52, 0.1));
+    color: var(--color-primary);
+  }
+
+  .sidebar-nav-item.active svg {
+    filter: drop-shadow(0 1px 3px rgba(22, 101, 52, 0.3));
+  }
+
+  /* Scan button in sidebar */
+  .sidebar-scan {
+    padding: 1.5rem 0 1rem;
+  }
+
+  .sidebar-scan-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.9rem 1rem;
+    background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+    border-radius: var(--radius-lg);
+    color: white;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .sidebar-scan-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 25px rgba(34, 197, 94, 0.5);
+  }
+
+  .sidebar-scan-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* Footer in sidebar */
+  .sidebar-footer {
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+  }
+
+  .sidebar-footer-text {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .sidebar-footer-version {
+    font-size: 0.7rem;
+    color: #cbd5e1;
+    margin-top: 0.2rem;
+  }
+}
+
+/* ══════════════════════════════════════
+   LARGE DESKTOP (≥ 1200px)
+   ══════════════════════════════════════ */
+@media (min-width: 1200px) {
+  .sidebar {
+    width: 280px;
+    min-width: 280px;
+  }
+}

@@ -1,0 +1,60 @@
+.generate-qr-container {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-8);
+}
+
+.input-card label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.qr-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: var(--space-4) auto;
+  padding: var(--space-4);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  max-width: 300px;
+}
+
+.qr-brand-text {
+  margin-top: var(--space-2);
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+  color: #000;
+}
+
+@media print {
+  .layout-container {
+    height: auto;
+  }
+  
+  .bottom-nav, 
+  .hide-on-print,
+  .input-card {
+    display: none !important;
+  }
+  
+  .generate-qr-container {
+    padding: 0;
+  }
+  
+  .title, p {
+    display: none;
+  }
+  
+  .result-card {
+    box-shadow: none;
+    border: none;
+  }
+
+  /* Make sure QR is printed big and clearly */
+  .qr-wrapper {
+    border: none;
+  }
+}

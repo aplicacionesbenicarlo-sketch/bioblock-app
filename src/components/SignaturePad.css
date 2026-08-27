@@ -1,0 +1,56 @@
+.sigpad-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sigpad-label {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--color-text-main);
+}
+
+.sigpad-wrapper {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  border: 2px dashed var(--color-primary-light);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.95);
+  overflow: hidden;
+  touch-action: none; /* permite touch en canvas sin scroll */
+}
+
+.sigpad-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.sigpad-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.sigpad-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sigpad-btn-clear {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+}
+
+.sigpad-btn-confirm {
+  flex: 1;
+}
