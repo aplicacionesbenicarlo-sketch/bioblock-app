@@ -39,10 +39,7 @@ const Login = () => {
     <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--color-bg)', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
       <div className="card" style={{ width: '100%', maxWidth: '400px', padding: '2rem' }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div style={{ backgroundColor: 'var(--color-primary)', width: '60px', height: '60px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
-            <Package size={32} color="white" />
-          </div>
-          <h1 style={{ color: 'var(--color-primary)', fontSize: '1.5rem', marginBottom: '0.5rem' }}>BIOBLOCK</h1>
+          <img src="/logo.png" alt="BIOBLOC" style={{ height: '80px', width: 'auto', margin: '0 auto 1rem', display: 'block', borderRadius: '8px' }} />
           <p style={{ color: 'var(--color-text-muted)' }}>Selecciona tu usuario para entrar</p>
         </div>
 

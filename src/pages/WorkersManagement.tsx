@@ -85,7 +85,7 @@ const WorkersManagement = () => {
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.25rem', fontWeight: 600 }}>Usuario / Email</label>
-                <input required type="email" className="input-field" value={newEmail} onChange={e => setNewEmail(e.target.value)} placeholder="ej: carlos@bioblock.com" />
+                <input required type="email" className="input-field" value={newEmail} onChange={e => setNewEmail(e.target.value)} placeholder="ej: carlos@biobloc.com" />
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.25rem', fontWeight: 600 }}>Rol</label>

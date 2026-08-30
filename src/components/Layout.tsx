@@ -38,7 +38,7 @@ const Layout = () => {
       {/* ── SIDEBAR (Desktop only) ── */}
       <aside className="sidebar">
         <div className="sidebar-brand" onClick={() => navigate('/')}>
-          <img src="/logo.jpg" alt="BIOBLOC" style={{ height: '32px', width: 'auto', borderRadius: '4px', marginRight: '8px' }} />
+          <img src="/logo.png" alt="BIOBLOC" style={{ height: '32px', width: 'auto', borderRadius: '4px', marginRight: '8px' }} />
           <span className="sidebar-brand-name">BIOBLOC</span>
         </div>
 
