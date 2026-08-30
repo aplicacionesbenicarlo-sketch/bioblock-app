@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Settings, User, Bell, HelpCircle, LogOut, Database, Tag } from 'lucide-react';
+import { Settings, User, Bell, HelpCircle, LogOut, Database, Tag, Camera, Map as MapIcon } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import localforage from 'localforage';
 
@@ -67,6 +67,24 @@ const More = () => {
 
         {isAdmin && (
           <>
+            <button 
+              onClick={() => navigate('/scan')}
+              className="card" 
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1.25rem', border: 'none', background: 'white', width: '100%', cursor: 'pointer', textAlign: 'left', marginTop: '1rem', color: 'var(--color-primary)' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontWeight: 500 }}>
+                <Camera size={20} /> Escanear QR (Modo Conductor)
+              </div>
+            </button>
+            <button 
+              onClick={() => navigate('/map')}
+              className="card" 
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1.25rem', border: 'none', background: 'white', width: '100%', cursor: 'pointer', textAlign: 'left', marginTop: '0.5rem', color: 'var(--color-primary)' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontWeight: 500 }}>
+                <MapIcon size={20} /> Mapa de Ubicaciones
+              </div>
+            </button>
             <button 
               onClick={() => navigate('/ler-codes')}
               className="card" 
