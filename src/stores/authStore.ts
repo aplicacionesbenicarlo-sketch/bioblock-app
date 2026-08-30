@@ -1,19 +1,12 @@
 import { create } from 'zustand';
+import { supabase } from '../lib/supabase';
 
 export interface UserProfile {
   id: string;
   email: string;
-  role: 'admin' | 'gerente' | 'conductor';
+  role: 'admin' | 'gerente' | 'conductor' | 'ADMIN' | 'OFFICE' | 'DRIVER';
   name: string;
 }
-
-// Usuarios de prueba iniciales
-const INITIAL_USERS: UserProfile[] = [
-  { id: '1', email: 'admin@bioblock.com', role: 'admin', name: 'JOSUNE' },
-  { id: '2', email: 'ismael@bioblock.com', role: 'conductor', name: 'ISMAEL' },
-  { id: '3', email: 'javier@bioblock.com', role: 'conductor', name: 'XAVI' },
-  { id: '4', email: 'jesus@bioblock.com', role: 'conductor', name: 'JESUS' }
-];
 
 interface AuthState {
   user: UserProfile | null;
@@ -28,53 +21,65 @@ interface AuthState {
   updateUser: (id: string, updates: Partial<UserProfile>) => void;
 }
 
+async function buildProfile(authUser: { id: string; email?: string | null }): Promise<UserProfile> {
+  const { data: profileData } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', authUser.id)
+    .single();
+
+  return {
+    id: authUser.id,
+    email: authUser.email || '',
+    role: profileData?.role || 'DRIVER',
+    name: profileData
+      ? `${profileData.first_name || ''} ${profileData.last_name || ''}`.trim() || authUser.email?.split('@')[0] || 'Usuario'
+      : authUser.email?.split('@')[0] || 'Usuario',
+  };
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   profile: null,
   isLoading: true,
-  users: INITIAL_USERS,
-  
+  users: [],
+
   signIn: async (email, password) => {
-    await new Promise(r => setTimeout(r, 500));
-    
-    // Find in dynamic users list
-    const user = get().users.find(u => u.email.toLowerCase() === email.toLowerCase());
-    if (user) {
-      localStorage.setItem('bioblock_user_v3', JSON.stringify(user));
-      set({ user, profile: user });
-      return true;
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        console.error('Login error:', error.message);
+        return false;
+      }
+      if (data.user) {
+        const userProfile = await buildProfile(data.user);
+        set({ user: userProfile, profile: userProfile });
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.error('Unexpected login error:', err);
+      return false;
     }
-    return false;
   },
 
   initialize: async () => {
     set({ isLoading: true });
     try {
-      const storedUser = localStorage.getItem('bioblock_user_v3');
-      if (storedUser) {
-        const user = JSON.parse(storedUser);
-        set({ user, profile: user });
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        const userProfile = await buildProfile(session.user);
+        set({ user: userProfile, profile: userProfile });
       }
-      const storedUsers = localStorage.getItem('bioblock_user_v3s_list');
-      if (storedUsers) {
-        const parsed = JSON.parse(storedUsers) as UserProfile[];
-        // Merge missing default users and update names of existing ones
-        const merged = [...parsed];
-        INITIAL_USERS.forEach(initU => {
-          const existingUser = merged.find(u => u.email === initU.email);
-          if (!existingUser) {
-            merged.push(initU);
-          } else {
-            // Update name of default users if changed
-            existingUser.name = initU.name;
-          }
-        });
-        localStorage.setItem('bioblock_user_v3s_list', JSON.stringify(merged));
-        set({ users: merged });
-      } else {
-        localStorage.setItem('bioblock_user_v3s_list', JSON.stringify(INITIAL_USERS));
-        set({ users: INITIAL_USERS });
-      }
+
+      supabase.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_OUT') {
+          set({ user: null, profile: null });
+        } else if (event === 'SIGNED_IN' && session?.user) {
+          const userProfile = await buildProfile(session.user);
+          set({ user: userProfile, profile: userProfile });
+        }
+      });
     } catch (error) {
       console.error('Error initializing auth:', error);
     } finally {
@@ -83,25 +88,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   signOut: async () => {
-    localStorage.removeItem('bioblock_user_v3');
+    await supabase.auth.signOut();
     set({ user: null, profile: null });
   },
 
   addUser: (user: UserProfile) => {
     const updatedUsers = [...get().users, user];
-    localStorage.setItem('bioblock_user_v3s_list', JSON.stringify(updatedUsers));
     set({ users: updatedUsers });
   },
 
   removeUser: (id: string) => {
     const updatedUsers = get().users.filter(u => u.id !== id);
-    localStorage.setItem('bioblock_user_v3s_list', JSON.stringify(updatedUsers));
     set({ users: updatedUsers });
   },
 
   updateUser: (id: string, updates: Partial<UserProfile>) => {
     const updatedUsers = get().users.map(u => u.id === id ? { ...u, ...updates } : u);
-    localStorage.setItem('bioblock_user_v3s_list', JSON.stringify(updatedUsers));
     set({ users: updatedUsers });
-  }
+  },
 }));
