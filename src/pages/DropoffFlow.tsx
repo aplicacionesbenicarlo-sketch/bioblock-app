@@ -33,10 +33,10 @@ const DropoffFlow = () => {
       await updateContainerStatus(
         service.container_id, 
         'DISPONIBLE', 
-        undefined, 
-        undefined, 
+        40.416, 
+        0.427, 
         '', 
-        'Base Bioblock (Pol. Collet)'
+        'Base Biobloc (Pol. Collet)'
       );
       navigate('/');
     } catch (e) {

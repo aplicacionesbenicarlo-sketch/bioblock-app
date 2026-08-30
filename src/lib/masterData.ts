@@ -1,5 +1,5 @@
 // ============================================================
-// Datos maestros fijos: BIOBLOCK y TRAIMED
+// Datos maestros fijos: BIOBLOC y TRAIMED
 // Estos datos aparecen en el DI y no los puede modificar el operario.
 // Un administrador los actualiza desde Supabase > master_data.
 // ============================================================
@@ -19,8 +19,8 @@ export interface CompanyData {
 }
 
 // Defaults locales (se sobreescriben con lo que haya en Supabase master_data)
-// ACTUALIZAR ESTOS VALORES CON LOS DATOS REALES DE BIOBLOCK Y TRAIMED
-export const BIOBLOCK_DATA: CompanyData = {
+// ACTUALIZAR ESTOS VALORES CON LOS DATOS REALES DE BIOBLOC Y TRAIMED
+export const BIOBLOC_DATA: CompanyData = {
   name: 'BIOBLOC S.L.',
   cif: 'B-12353702',
   address: 'Calle Hernán Cortés, 32 Bajos',
@@ -52,7 +52,7 @@ export interface LerCodeInfo {
   client?: string;
 }
 
-// Códigos LER más habituales en la actividad de BIOBLOCK, incluyendo específicos de clientes
+// Códigos LER más habituales en la actividad de BIOBLOC, incluyendo específicos de clientes
 export const LER_CODES: LerCodeInfo[] = [
   { code: '17 09 04', description: 'Mezclas de residuos de construcción y demolición distintos de los especificados en los códigos 17 09 01, 02 y 03' },
   { code: '17 01 07', description: 'Mezclas de hormigón, ladrillos, tejas y materiales cerámicos' },
@@ -98,11 +98,10 @@ export const LER_CODES: LerCodeInfo[] = [
   { code: '17 04 05', description: 'HIERRO', odooCode: 'BH1', client: 'MEDITERRANEO' },
   { code: '20 01 39', description: 'PLASTIC DURT/ CARPETAS', odooCode: 'BP6', client: 'MEDITERRANEO' },
   { code: '15 01 03', description: 'PALETS MADERA', odooCode: 'BMP', client: 'MEDITERRANEO' },
-  { code: '', description: 'COMPACTADOR - MEZCLADOS', odooCode: 'BC4', client: 'MEDITERRANEO' },
   { code: '??', description: 'PODA', odooCode: 'ER25P', client: 'MEDITERRANEO' },
 ];
 
-// Flota de camiones y operarios de Bioblock
+// Flota de camiones y operarios de Biobloc
 export const TRUCKS = [
   '1089BDF',
   '4228DSP',
@@ -118,9 +117,9 @@ export const OPERATORS = [
 
 // Estados del contenedor con etiquetas para el usuario
 export const CONTAINER_STATUS_LABELS: Record<string, { label: string; emoji: string; color: string }> = {
-  DISPONIBLE:                   { label: 'En BIOBLOCK',          emoji: '🟢', color: 'var(--color-success)' },
+  DISPONIBLE:                   { label: 'En BIOBLOC',          emoji: '🟢', color: 'var(--color-success)' },
   ENTREGADO:                    { label: 'En Cliente',            emoji: '🔵', color: 'var(--color-primary-light)' },
   PENDIENTE_RECOGIDA:           { label: 'Recogida Solicitada',   emoji: '🟠', color: 'var(--color-warning)' },
-  EN_BIOBLOCK_PENDIENTE_TICKET: { label: 'Pendiente de Ticket',   emoji: '⚖️', color: '#0891b2' },
+  EN_BIOBLOC_PENDIENTE_TICKET: { label: 'Pendiente de Ticket',   emoji: '⚖️', color: '#0891b2' },
   INCIDENCIA:                   { label: 'Incidencia',            emoji: '🔴', color: 'var(--color-error)' },
 };

@@ -4,7 +4,7 @@
 // ============================================================
 
 import { jsPDF } from 'jspdf';
-import { BIOBLOCK_DATA, TRAIMED_DATA } from './masterData';
+import { BIOBLOC_DATA, TRAIMED_DATA } from './masterData';
 
 // Auxiliar: texto con fallback
 const t = (v?: string | null) => v || '—';
@@ -23,7 +23,7 @@ const hr = (doc: jsPDF, y: number, color = [200, 200, 200]) => {
 
 // Auxiliar: dibujar un bloque de sección
 const sectionTitle = (doc: jsPDF, y: number, text: string): number => {
-  doc.setFillColor(22, 101, 52); // verde oscuro BIOBLOCK
+  doc.setFillColor(22, 101, 52); // verde oscuro BIOBLOC
   doc.rect(15, y, 180, 7, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(9);
@@ -46,8 +46,8 @@ const field = (doc: jsPDF, x: number, y: number, label: string, value: string, m
 };
 
 // ── Número formateado ───────────────────────────────────────
-export const formatDINumber = (n: number) => `DI-${String(n).padStart(6, '0')}`;
-export const formatABNumber = (n: number) => `AB-${String(n).padStart(6, '0')}`;
+export const formatDINumber = (n: number | string) => `DI-${String(n).padStart(6, '0')}`;
+export const formatABNumber = (n: number | string) => `AB-${String(n).padStart(6, '0')}`;
 
 // ============================================================
 // DI Data
@@ -67,14 +67,17 @@ export interface DIData {
   // Punto de recogida
   site_name: string;
   site_address: string;
+  site_city?: string;
+  site_province?: string;
   contact_name?: string;
   contact_phone?: string;
+  client_email?: string;
   // Residuo
   waste_ler_code: string;
   waste_description: string;
   waste_quantity?: string;
   waste_unit?: string;
-  // Transportista (BIOBLOCK)
+  // Transportista (BIOBLOC)
   truck_plate?: string;
   driver_name?: string;
   // Observaciones
@@ -97,12 +100,12 @@ export const generateDIPDF = async (data: DIData): Promise<string> => {
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
-  doc.text('BIOBLOCK', 15, 12);
+  doc.text('BIOBLOC', 15, 12);
 
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
-  doc.text(`${BIOBLOCK_DATA.address} · ${BIOBLOCK_DATA.cp} ${BIOBLOCK_DATA.city} (${BIOBLOCK_DATA.province})`, 15, 18);
-  if (BIOBLOCK_DATA.phone) doc.text(`Tel: ${BIOBLOCK_DATA.phone}  ·  ${BIOBLOCK_DATA.email || ''}`, 15, 22.5);
+  doc.text(`${BIOBLOC_DATA.address} · ${BIOBLOC_DATA.cp} ${BIOBLOC_DATA.city} (${BIOBLOC_DATA.province})`, 15, 18);
+  if (BIOBLOC_DATA.phone) doc.text(`Tel: ${BIOBLOC_DATA.phone}  ·  ${BIOBLOC_DATA.email || ''}`, 15, 22.5);
 
   // Número DI y fecha en cabecera
   doc.setFont('helvetica', 'bold');
@@ -188,17 +191,17 @@ export const generateDIPDF = async (data: DIData): Promise<string> => {
   field(doc, 65, y, 'Unidad', data.waste_unit || 'toneladas', 45);
   y += 12;
 
-  // ── SECCIÓN 4: TRANSPORTISTA (BIOBLOCK) ──────────────────
+  // ── SECCIÓN 4: TRANSPORTISTA (BIOBLOC) ──────────────────
   y = sectionTitle(doc, y, '4. TRANSPORTISTA');
-  field(doc, 15, y, 'Razon Social', BIOBLOCK_DATA.name, 90);
-  field(doc, 115, y, 'CIF/NIF', BIOBLOCK_DATA.cif, 80);
+  field(doc, 15, y, 'Razon Social', BIOBLOC_DATA.name, 90);
+  field(doc, 115, y, 'CIF/NIF', BIOBLOC_DATA.cif, 80);
   y += 12;
-  field(doc, 15, y, 'Domicilio', `${BIOBLOCK_DATA.address}, ${BIOBLOCK_DATA.cp} ${BIOBLOCK_DATA.city}`, 90);
-  field(doc, 115, y, 'No. Autorizacion Transporte', BIOBLOCK_DATA.auth_transport || '—', 80);
+  field(doc, 15, y, 'Domicilio', `${BIOBLOC_DATA.address}, ${BIOBLOC_DATA.cp} ${BIOBLOC_DATA.city}`, 90);
+  field(doc, 115, y, 'No. Autorizacion Transporte', BIOBLOC_DATA.auth_transport || '—', 80);
   y += 12;
   field(doc, 15, y, 'Matricula Vehiculo', data.truck_plate || '—', 45);
   field(doc, 65, y, 'Conductor', data.driver_name || '—', 80);
-  field(doc, 115, y, 'NIMA', BIOBLOCK_DATA.nima || '—', 80);
+  field(doc, 115, y, 'NIMA', BIOBLOC_DATA.nima || '—', 80);
   y += 12;
 
   // ── SECCIÓN 5: DESTINATARIO (TRAIMED) ────────────────────
@@ -249,7 +252,7 @@ export const generateDIPDF = async (data: DIData): Promise<string> => {
   doc.rect(0, pageH - 10, 210, 10, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(7);
-  doc.text(`${diNum} · ${BIOBLOCK_DATA.name} · Generado el ${fmtDate(new Date().toISOString())}`, 105, pageH - 4, { align: 'center' });
+  doc.text(`${diNum} · ${BIOBLOC_DATA.name} · Generado el ${fmtDate(new Date().toISOString())}`, 105, pageH - 4, { align: 'center' });
 
   return doc.output('datauristring');
 };
@@ -258,18 +261,18 @@ export const generateDIPDF = async (data: DIData): Promise<string> => {
 // Albarán Data
 // ============================================================
 export interface AlbaranData {
-  albaran_number: number;
+  albaran_number: number | string;
   date: string;
   container_code: string;
-  // Cliente
   client_name: string;
-  client_cif?: string;
-  client_address?: string;
-  client_phone?: string;
-  // Obra
+  client_cif: string;
+  client_address: string;
+  client_phone: string;
+  client_email?: string;
   site_name: string;
   site_address: string;
-  // Servicio
+  site_city: string;
+  site_province: string;
   service_type: string;    // ej: "Recogida de contenedor"
   waste_ler_code?: string;
   waste_description?: string;
@@ -296,12 +299,12 @@ export const generateAlbaranPDF = (data: AlbaranData): string => {
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
-  doc.text('BIOBLOCK', 15, 12);
+  doc.text('BIOBLOC', 15, 12);
 
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
-  doc.text(`${BIOBLOCK_DATA.address} · ${BIOBLOCK_DATA.cp} ${BIOBLOCK_DATA.city} (${BIOBLOCK_DATA.province})`, 15, 18);
-  doc.text(`Tel: ${BIOBLOCK_DATA.phone || ''}  ·  ${BIOBLOCK_DATA.email || ''}`, 15, 22.5);
+  doc.text(`${BIOBLOC_DATA.address} · ${BIOBLOC_DATA.cp} ${BIOBLOC_DATA.city} (${BIOBLOC_DATA.province})`, 15, 18);
+  doc.text(`Tel: ${BIOBLOC_DATA.phone || ''}  ·  ${BIOBLOC_DATA.email || ''}`, 15, 22.5);
 
   const abNum = formatABNumber(data.albaran_number);
   doc.setFont('helvetica', 'bold');
@@ -409,7 +412,7 @@ export const generateAlbaranPDF = (data: AlbaranData): string => {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
   doc.setTextColor(100, 100, 100);
-  doc.text('CONFORME BIOBLOCK:', 115, y);
+  doc.text('CONFORME BIOBLOC:', 115, y);
   doc.setDrawColor(180, 180, 180);
   doc.rect(115, y + 2, 80, 30);
   doc.setFont('helvetica', 'normal');
@@ -424,7 +427,7 @@ export const generateAlbaranPDF = (data: AlbaranData): string => {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(7);
   doc.text(
-    `${abNum} · ${BIOBLOCK_DATA.name} · Generado el ${fmtDate(new Date().toISOString())}`,
+    `${abNum} · ${BIOBLOC_DATA.name} · Generado el ${fmtDate(new Date().toISOString())}`,
     105, pageH - 4, { align: 'center' }
   );
 

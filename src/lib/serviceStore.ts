@@ -12,10 +12,10 @@ const IS_MOCK = (import.meta.env.VITE_SUPABASE_URL || '').includes('dummy')
   || !import.meta.env.VITE_SUPABASE_URL;
 
 // ── Stores de localforage ─────────────────────────────────
-export const servicesStore = localforage.createInstance({ name: 'bioblock', storeName: 'services' });
-const docsStore     = localforage.createInstance({ name: 'bioblock', storeName: 'service_docs' });
-const filesStore    = localforage.createInstance({ name: 'bioblock', storeName: 'service_files' });
-export const containersStore = localforage.createInstance({ name: 'bioblock', storeName: 'containers' });
+export const servicesStore = localforage.createInstance({ name: 'biobloc', storeName: 'services' });
+const docsStore     = localforage.createInstance({ name: 'biobloc', storeName: 'service_docs' });
+const filesStore    = localforage.createInstance({ name: 'biobloc', storeName: 'service_files' });
+export const containersStore = localforage.createInstance({ name: 'biobloc', storeName: 'containers' });
 
 import { mockContainers, type MockContainer } from './mockData';
 
@@ -121,7 +121,7 @@ const getMockNumber = async (): Promise<number> => {
 };
 
 // ── Inicializar datos de ejemplo (solo mock) ───────────────
-const INIT_KEY = 'bioblock_mock_v4_initialized';
+const INIT_KEY = 'biobloc_mock_v4_initialized';
 export const initMockData = async () => {
   if (!IS_MOCK) return;
   const now = Date.now();
@@ -163,9 +163,9 @@ export const createService = async (
     const svc: Service = {
       id: crypto.randomUUID(),
       service_number: await getMockNumber(),
-      status: data.status || 'PENDIENTE_ENTREGA',
       created_at: now,
       ...data,
+      status: data.status ?? 'PENDIENTE_ENTREGA', // fallback
     };
     await servicesStore.setItem(svc.id, svc);
     return svc;
@@ -457,7 +457,7 @@ export const getDocuments = async (serviceId: string): Promise<ServiceDocument[]
   }
 
   const { data, error } = await supabase
-    .from('service_files')
+    .from('service_documents')
     .select('*')
     .eq('service_id', serviceId)
     .order('created_at', { ascending: true });
@@ -478,7 +478,7 @@ export const getAllDocuments = async (): Promise<ServiceDocument[]> => {
     return docs;
   }
   const { data, error } = await supabase
-    .from('service_files')
+    .from('service_documents')
     .select('*');
   if (error) { console.error(error); return []; }
   return (data || []) as ServiceDocument[];
@@ -544,8 +544,8 @@ const _getAllMockServices = async (): Promise<Service[]> => {
 initMockData().catch(console.error);
 
 // ── TRANSPORT DOCUMENTS (DI/DeCA) ──────────────────────────
-const transportDocsStore = localforage.createInstance({ name: 'bioblock', storeName: 'transport_documents' });
-const docHistoryStore = localforage.createInstance({ name: 'bioblock', storeName: 'document_history' });
+const transportDocsStore = localforage.createInstance({ name: 'biobloc', storeName: 'transport_documents' });
+const docHistoryStore = localforage.createInstance({ name: 'biobloc', storeName: 'document_history' });
 
 export const calculateSHA256 = async (blob: Blob): Promise<string> => {
   const arrayBuffer = await blob.arrayBuffer();

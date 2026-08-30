@@ -1,12 +1,12 @@
 -- ============================================================
--- BIOBLOCK — Migración v2: Ciclo Real de Trabajo
+-- BIOBLOC — Migración v2: Ciclo Real de Trabajo
 -- Ejecutar en: Supabase Dashboard > SQL Editor
 -- ============================================================
 
 -- 1. Nuevo estado de contenedor
 -- NOTA: En PostgreSQL no se puede usar IF NOT EXISTS en ALTER TYPE ADD VALUE
 -- Ejecutar solo si el valor no existe aún.
-ALTER TYPE container_status ADD VALUE 'EN_BIOBLOCK_PENDIENTE_TICKET';
+ALTER TYPE container_status ADD VALUE 'EN_BIOBLOC_PENDIENTE_TICKET';
 
 -- ============================================================
 -- 2. Tabla SERVICES (ciclos de vida de un contenedor)
@@ -79,7 +79,7 @@ CREATE INDEX IF NOT EXISTS idx_service_docs_service_id ON service_documents(serv
 CREATE INDEX IF NOT EXISTS idx_service_docs_type       ON service_documents(doc_type);
 
 -- ============================================================
--- 4. Tabla MASTER_DATA (datos fijos BIOBLOCK y TRAIMED)
+-- 4. Tabla MASTER_DATA (datos fijos BIOBLOC y TRAIMED)
 -- ============================================================
 CREATE TABLE IF NOT EXISTS master_data (
   key        TEXT PRIMARY KEY,
@@ -88,18 +88,18 @@ CREATE TABLE IF NOT EXISTS master_data (
   updated_by UUID REFERENCES profiles(id)
 );
 
--- Datos iniciales BIOBLOCK (actualizar con datos reales)
+-- Datos iniciales BIOBLOC (actualizar con datos reales)
 INSERT INTO master_data (key, value) VALUES (
-  'bioblock',
+  'biobloc',
   '{
-    "name": "BIOBLOCK S.L.",
+    "name": "BIOBLOC S.L.",
     "cif": "B-XXXXXXXX",
     "address": "Polígono Industrial El Collet, C/ Ejemplo 1",
     "city": "Benicarló",
     "cp": "12580",
     "province": "Castellón",
     "phone": "964 XXX XXX",
-    "email": "info@bioblock.es",
+    "email": "info@biobloc.es",
     "auth_transport": "CV-T-XXXXX",
     "auth_gestora": "CV-G-XXXXX"
   }'::jsonb

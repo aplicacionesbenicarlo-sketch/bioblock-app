@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, Truck, Check } from 'lucide-react';
+import { ChevronLeft, Truck, Check, Package } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { getContainers, createService, updateService, getActiveService, type Service } from '../lib/serviceStore';
 
@@ -17,6 +17,7 @@ const AdminOrdersNew = () => {
   // Delivery fields
   const [customer, setCustomer] = useState('');
   const [customerCif, setCustomerCif] = useState('');
+  const [customerEmail, setCustomerEmail] = useState(''); // NEW
   const [siteName, setSiteName] = useState('');
   const [siteAddress, setSiteAddress] = useState('');
   const [siteCity, setSiteCity] = useState('');
@@ -71,6 +72,7 @@ const AdminOrdersNew = () => {
           container_code: containerCode,
           customer_name: customer,
           customer_cif: customerCif,
+          customer_email: customerEmail,
           site_name: siteName,
           site_address: siteAddress,
           site_city: siteCity,
@@ -147,11 +149,15 @@ const AdminOrdersNew = () => {
             <div style={{ fontWeight: 600, marginBottom: '1rem', color: 'var(--color-text-main)' }}>2. Tipo de Operación (Auto-detectado)</div>
             <div style={{ display: 'flex', gap: '1rem' }}>
               <div style={{ flex: 1, padding: '1rem', border: actionType === 'ENTREGA' ? '2px solid var(--color-primary)' : '1px solid #ccc', borderRadius: '8px', opacity: actionType === 'ENTREGA' ? 1 : 0.5 }}>
-                <strong style={{ color: 'var(--color-primary)' }}>Entregar a Cliente</strong>
+                <strong style={{ color: 'var(--color-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Package size={18} /> ENTREGA
+                </strong>
                 <div style={{ fontSize: '0.8rem', marginTop: '0.2rem' }}>Base ➔ Obra</div>
               </div>
               <div style={{ flex: 1, padding: '1rem', border: actionType === 'RECOGIDA' ? '2px solid var(--color-primary)' : '1px solid #ccc', borderRadius: '8px', opacity: actionType === 'RECOGIDA' ? 1 : 0.5 }}>
-                <strong style={{ color: 'var(--color-primary)' }}>Recoger de Cliente</strong>
+                <strong style={{ color: 'var(--color-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Truck size={18} /> RETIRADA
+                </strong>
                 <div style={{ fontSize: '0.8rem', marginTop: '0.2rem' }}>Obra ➔ Base/Traimed</div>
               </div>
             </div>
@@ -164,15 +170,20 @@ const AdminOrdersNew = () => {
             <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem', color: 'var(--color-text-main)' }}>3. Detalles de Entrega</label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <input className="input-field" placeholder="Cliente / Empresa *" value={customer} onChange={e => setCustomer(e.target.value)} required />
-              <input className="input-field" placeholder="CIF / NIF (Opcional)" value={customerCif} onChange={e => setCustomerCif(e.target.value)} />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <input className="input-field" placeholder="CIF / NIF (Opcional)" value={customerCif} onChange={e => setCustomerCif(e.target.value)} />
+                <input className="input-field" type="email" placeholder="Email del Cliente (Opcional)" value={customerEmail} onChange={e => setCustomerEmail(e.target.value)} />
+              </div>
               <input className="input-field" placeholder="Nombre de la Obra" value={siteName} onChange={e => setSiteName(e.target.value)} />
               <input className="input-field" placeholder="Dirección Exacta *" value={siteAddress} onChange={e => setSiteAddress(e.target.value)} required />
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <input className="input-field" placeholder="Localidad *" value={siteCity} onChange={e => setSiteCity(e.target.value)} required />
                 <input className="input-field" placeholder="Provincia *" value={siteProvince} onChange={e => setSiteProvince(e.target.value)} required />
               </div>
-              <input className="input-field" placeholder="Persona de Contacto" value={contactName} onChange={e => setContactName(e.target.value)} />
-              <input className="input-field" placeholder="Teléfono de Contacto" value={contactPhone} onChange={e => setContactPhone(e.target.value)} />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <input className="input-field" placeholder="Persona de Contacto" value={contactName} onChange={e => setContactName(e.target.value)} />
+                <input className="input-field" placeholder="Teléfono de Contacto" value={contactPhone} onChange={e => setContactPhone(e.target.value)} />
+              </div>
             </div>
           </div>
         )}
@@ -182,7 +193,7 @@ const AdminOrdersNew = () => {
             <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem', color: 'var(--color-text-main)' }}>3. Destino de Recogida</label>
             <select className="input-field" value={pickupDestination} onChange={e => setPickupDestination(e.target.value as any)}>
               <option value="TRAIMED">Llevar a Traimed</option>
-              <option value="BASE">Devolver a Base BIOBLOCK</option>
+              <option value="BASE">Devolver a Base BIOBLOC</option>
             </select>
           </div>
         )}

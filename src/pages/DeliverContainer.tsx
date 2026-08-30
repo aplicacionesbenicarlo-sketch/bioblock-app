@@ -1,14 +1,34 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { Package, MapPin, CheckCircle, ChevronLeft, Loader, Map as MapIcon, X } from 'lucide-react';
+import { Package, MapPin, CheckCircle, ChevronLeft, Loader, Map as MapIcon, X, Share2, Mail, Eye } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { createService, updateContainerStatus, uploadFile, addDocument, getService } from '../lib/serviceStore';
 import { TRUCKS } from '../lib/masterData';
-import { generateAlbaranPDF } from '../lib/pdfGenerator';
+import { generateAlbaranPDF, sharePDF, formatABNumber } from '../lib/pdfGenerator';
+
+export const previewPdf = (dataUrl: string) => {
+  try {
+    const arr = dataUrl.split(',');
+    const mime = arr[0].match(/:(.*?);/)![1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    const blob = new Blob([u8arr], { type: mime });
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+  } catch (e) {
+    console.error("Error previewing PDF", e);
+    alert('No se pudo abrir la vista previa.');
+  }
+};
 import SignaturePad from '../components/SignaturePad';
 import { useAuthStore } from '../stores/authStore';
+import { sendDocumentEmail } from '../lib/emailService';
 import './DeliverContainer.css';
 
 // Fix for default Leaflet markers
@@ -66,6 +86,12 @@ const DeliverContainer = () => {
   const [contactPhone, setContactPhone] = useState('');
   const [operatorName, setOperatorName] = useState(profile?.name || conductors[0]?.name || '');
   const [truckPlate, setTruckPlate] = useState(TRUCKS[0]);
+  const [clientEmail, setClientEmail] = useState(''); // NEW
+
+  const [pdfDataUrl, setPdfDataUrl] = useState<string | null>(null);
+  const [serviceData, setServiceData] = useState<any>(null);
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
 
   // Geolocation
   const [location, setLocation] = useState<{lat: number, lng: number} | null>(null);
@@ -81,6 +107,7 @@ const DeliverContainer = () => {
           setSiteProvince(svc.site_province || '');
           setContactName(svc.contact_name || '');
           setContactPhone(svc.contact_phone || '');
+          setClientEmail(svc.customer_email || '');
         }
       };
 
@@ -233,10 +260,14 @@ const DeliverContainer = () => {
         date: new Date().toISOString(),
         container_code: id,
         client_name: customerName,
+        client_cif: svc.customer_cif || '',
         client_address: siteAddress,
         client_phone: contactPhone,
+        client_email: clientEmail,
         site_name: siteName || 'Obra',
         site_address: siteAddress,
+        site_city: siteCity || '',
+        site_province: siteProvince || '',
         service_type: 'Entrega de contenedor',
         signer_name: contactName || customerName,
         signature_dataurl: signatureData,
@@ -256,7 +287,10 @@ const DeliverContainer = () => {
       });
 
       await updateContainerStatus(id, 'ENTREGADO', finalLocation?.lat, finalLocation?.lng, customerName, siteAddress);
-      navigate(`/containers/${id}`);
+      
+      setPdfDataUrl(pdfDataUrl);
+      setServiceData({ ...svc, albaranData });
+      
     } catch (e) {
       console.error(e);
       alert('Error al registrar la entrega y generar el albarán.');
@@ -264,6 +298,69 @@ const DeliverContainer = () => {
       setIsLoading(false);
     }
   };
+
+  if (pdfDataUrl && serviceData) {
+    return (
+      <div className="deliver-container container animate-fade-in" style={{ paddingBottom: '6rem' }}>
+        <div className="dc-header">
+          <h2>¡Entrega Completada!</h2>
+          <p className="dc-subtitle">{id}</p>
+        </div>
+        <div className="card" style={{ background: 'rgba(34, 197, 94, 0.1)', border: '1px solid #22c55e', textAlign: 'center', marginTop: '1rem' }}>
+          <CheckCircle size={48} color="#16a34a" style={{ margin: '0 auto 1rem' }} />
+          <h3 style={{ color: '#16a34a', marginBottom: '0.5rem' }}>Albarán generado correctamente</h3>
+          <p style={{ color: 'var(--color-text-main)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
+            El contenedor se ha entregado en {siteAddress}.
+          </p>
+          
+          <div style={{ display: 'grid', gap: '0.75rem', maxWidth: '300px', margin: '0 auto' }}>
+            <button className="btn-outline" onClick={() => previewPdf(pdfDataUrl)}>
+              <Eye size={18} style={{ marginRight: '0.5rem' }} /> VER ALBARÁN
+            </button>
+            <button className="btn-outline" onClick={() => sharePDF(pdfDataUrl, `${formatABNumber(serviceData.albaranData.albaran_number as number)}.pdf`)}>
+              <Share2 size={18} style={{ marginRight: '0.5rem' }} /> COMPARTIR WHATSAPP
+            </button>
+            <button 
+              className={`btn-outline ${emailSent ? 'success' : ''}`}
+              disabled={sendingEmail || emailSent}
+              style={emailSent ? { borderColor: 'var(--color-success)', color: 'var(--color-success)' } : {}}
+              onClick={async () => {
+                setSendingEmail(true);
+                try {
+                  const josuneEmail = "aplicacionesbenicarlo@gmail.com"; 
+                  const cEmail = serviceData.albaranData.client_email?.trim();
+                  const destinatarios = cEmail ? `${josuneEmail},${cEmail}` : josuneEmail;
+                  
+                  await sendDocumentEmail({
+                    to_email: destinatarios,
+                    subject: `Albarán de entrega ${formatABNumber(serviceData.albaranData.albaran_number as number)}`,
+                    message: `Adjunto enviamos enlace al Albarán de entrega del contenedor ${id} en la obra ${siteAddress}.`,
+                    document_name: `Albaran_${formatABNumber(serviceData.albaranData.albaran_number as number)}.pdf`
+                  });
+                  setEmailSent(true);
+                } catch (error) {
+                  alert("Error al enviar el email. Comprueba la configuración de EmailJS.");
+                } finally {
+                  setSendingEmail(false);
+                }
+              }}>
+              {sendingEmail ? (
+                <>⏳ ENVIANDO CORREOS...</>
+              ) : emailSent ? (
+                <>✅ ENVIADO A {serviceData.albaranData.client_email ? `CLIENTE Y ADMINISTRACIÓN` : 'ADMINISTRACIÓN'}</>
+              ) : (
+                <><Mail size={18} style={{ marginRight: '0.5rem' }} /> ENVIAR POR EMAIL</>
+              )}
+            </button>
+          </div>
+          
+          <button className="btn-primary" onClick={() => navigate(`/containers/${id}`)} style={{ marginTop: '2rem', padding: '1rem' }}>
+            Ir al Contenedor
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="deliver-container container animate-fade-in" style={{ paddingBottom: '6rem' }}>

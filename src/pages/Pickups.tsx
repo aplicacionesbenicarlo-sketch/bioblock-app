@@ -73,7 +73,7 @@ const Pickups = () => {
       .map(address => encodeURIComponent(address as string))
       .join('|');
       
-    // Origin and Destination default to Bioblock Base (Benicarló)
+    // Origin and Destination default to Biobloc Base (Benicarló)
     const baseUrl = `https://www.google.com/maps/dir/?api=1&origin=Benicarlo,+Castellon&destination=Benicarlo,+Castellon`;
     const fullUrl = waypoints ? `${baseUrl}&waypoints=${waypoints}` : baseUrl;
     
@@ -168,6 +168,11 @@ const Pickups = () => {
                   )}
                   <span className="pickup-badge">🚛</span>
                   <strong>{svc.container_code || svc.container_id}</strong>
+                  {svc.notes?.startsWith('CAMBIO POR: ') && (
+                    <span style={{ marginLeft: '0.5rem', backgroundColor: '#3b82f6', color: 'white', padding: '0.1rem 0.4rem', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold' }}>
+                      CAMBIO
+                    </span>
+                  )}
                 </div>
                 <span className="pickup-status-badge" style={{ backgroundColor: isRequested ? 'var(--color-warning)' : 'var(--color-primary-light)' }}>
                   {isRequested ? 'Recogida solicitada' : 'En cliente (Entregado)'}

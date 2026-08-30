@@ -11,7 +11,8 @@ import {
   generateDIPDF, generateAlbaranPDF, sharePDF,
   formatDINumber, formatABNumber, type DIData, type AlbaranData,
 } from '../lib/pdfGenerator';
-import { BIOBLOCK_DATA, TRUCKS } from '../lib/masterData';
+import { sendDocumentEmail } from '../lib/emailService';
+import { BIOBLOC_DATA, TRUCKS } from '../lib/masterData';
 import { useLerStore } from '../stores/lerStore';
 import { useAuthStore } from '../stores/authStore';
 import SignaturePad from '../components/SignaturePad';
@@ -95,6 +96,7 @@ const PickupFlow = () => {
     truck_plate: '',
     driver_name: '',
     notes: '',
+    client_email: '',
   });
   const [diPdfUrl, setDiPdfUrl] = useState<string | null>(null);
   const [diSaved, setDiSaved] = useState(false);
@@ -108,6 +110,7 @@ const PickupFlow = () => {
     client_cif: '',
     client_address: '',
     client_phone: '',
+    client_email: '',
     site_name: '',
     site_address: '',
     site_city: '',
@@ -116,12 +119,18 @@ const PickupFlow = () => {
     description: '',
     signer_name: '',
     signature_dataurl: '',
-    operator_name: 'Operario BIOBLOCK',
+    operator_name: 'Operario BIOBLOC',
     notes: '',
   });
   const [abPdfUrl, setAbPdfUrl] = useState<string | null>(null);
   const [abSaved, setAbSaved] = useState(false);
   const [showSignPad, setShowSignPad] = useState(false);
+
+  // Email simulation states
+  const [sendingEmailDI, setSendingEmailDI] = useState(false);
+  const [emailSentDI, setEmailSentDI] = useState(false);
+  const [sendingEmailAB, setSendingEmailAB] = useState(false);
+  const [emailSentAB, setEmailSentAB] = useState(false);
 
   // Sync DI data to Albarán data
   useEffect(() => {
@@ -132,6 +141,7 @@ const PickupFlow = () => {
       client_cif: diData.producer_cif || prev.client_cif,
       client_address: diData.producer_address || prev.client_address,
       client_phone: diData.contact_phone || diData.contact_name || prev.client_phone,
+      client_email: diData.client_email || prev.client_email,
       site_name: diData.site_name || prev.site_name,
       site_address: diData.site_address || prev.site_address,
       operator_name: diData.driver_name || prev.operator_name,
@@ -168,6 +178,7 @@ const PickupFlow = () => {
         site_province:    svc.site_province || '',
         contact_name:     svc.contact_name  || '',
         contact_phone:    svc.contact_phone || '',
+        client_email:     (svc as any).customer_email || '', // Add mapping
         truck_plate:      svc.truck_plate   || '',
         driver_name:      profile?.name     || '',
       }));
@@ -202,8 +213,8 @@ const PickupFlow = () => {
     }
 
     // 1. Validar los datos
-    if (!diData.waste_description || !diData.waste_quantity) {
-      alert('Debes indicar la descripción y cantidad del residuo.');
+    if (!diData.waste_description) {
+      alert('Debes indicar la descripción del residuo.');
       return;
     }
     if (!diData.producer_name || !diData.producer_cif || !diData.site_address) {
@@ -283,7 +294,7 @@ const PickupFlow = () => {
         pickup_started_at: nowISO(),
         pickup_started_by: newData.driver_name || 'Operario',
       });
-      await updateContainerStatus(service.container_id, 'EN_BASE_BASCULA', undefined, undefined, '', 'Base Bioblock (Pol. Collet)');
+      await updateContainerStatus(service.container_id, 'EN_BASE_BASCULA', 40.416, 0.427, '', 'Base Biobloc (Pol. Collet)');
       
       // 8. Mostrar pantalla de éxito
       setDiSaved(true);
@@ -442,22 +453,6 @@ const PickupFlow = () => {
                   onChange={e => setDiData(p => ({ ...p, waste_description: e.target.value }))} />
               </div>
 
-              <div className="pf-form-group">
-                <label>Cantidad estimada</label>
-                <input className="input-field" placeholder="ej: 5" value={diData.waste_quantity || ''}
-                  onChange={e => setDiData(p => ({ ...p, waste_quantity: e.target.value }))} />
-              </div>
-              <div className="pf-form-group">
-                <label>Unidad</label>
-                <select className="input-field" value={diData.waste_unit}
-                  onChange={e => setDiData(p => ({ ...p, waste_unit: e.target.value }))}>
-                  <option>toneladas</option>
-                  <option>kg</option>
-                  <option>m³</option>
-                  <option>ud</option>
-                </select>
-              </div>
-
               {/* Productor */}
               <div className="pf-form-group full pf-section-divider">
                 <span className="pf-form-section-label">📍 Productor / Poseedor del residuo</span>
@@ -476,6 +471,16 @@ const PickupFlow = () => {
                 <label>Contacto</label>
                 <input className="input-field" value={diData.contact_name || ''}
                   onChange={e => setDiData(p => ({ ...p, contact_name: e.target.value }))} />
+              </div>
+              <div className="pf-form-group">
+                <label>Teléfono</label>
+                <input className="input-field" type="tel" value={diData.contact_phone || ''}
+                  onChange={e => setDiData(p => ({ ...p, contact_phone: e.target.value }))} />
+              </div>
+              <div className="pf-form-group full">
+                <label>Email del cliente (Para envío de PDF)</label>
+                <input className="input-field" type="email" placeholder="ejemplo@empresa.com" value={diData.client_email || ''}
+                  onChange={e => setDiData(p => ({ ...p, client_email: e.target.value }))} />
               </div>
               <div className="pf-form-group full">
                 <label>Domicilio / Dirección de recogida *</label>
@@ -501,7 +506,7 @@ const PickupFlow = () => {
               
               {/* Transporte */}
               <div className="pf-form-group full pf-section-divider">
-                <span className="pf-form-section-label">🚛 Transporte (BIOBLOCK)</span>
+                <span className="pf-form-section-label">🚛 Transporte (BIOBLOC)</span>
               </div>
               <div className="pf-form-group">
                 <label>Matrícula vehículo</label>
@@ -581,11 +586,38 @@ const PickupFlow = () => {
               <button className="btn-outline" onClick={() => diPdfUrl && sharePDF(diPdfUrl, `${formatDINumber(diData.di_number as number)}.pdf`)}>
                 <Share2 size={18} style={{ marginRight: '0.5rem' }} /> COMPARTIR WHATSAPP
               </button>
-              <button className="btn-outline" onClick={() => {
-                const s = `mailto:?subject=DI ${formatDINumber(diData.di_number as number)}&body=Enlace directo al documento: ${window.location.origin}/d/${diData.qr_token}`;
-                window.location.href = s;
-              }}>
-                <Mail size={18} style={{ marginRight: '0.5rem' }} /> ENVIAR POR EMAIL
+              <button 
+                className={`btn-outline ${emailSentDI ? 'success' : ''}`}
+                disabled={sendingEmailDI || emailSentDI}
+                style={emailSentDI ? { borderColor: 'var(--color-success)', color: 'var(--color-success)' } : {}}
+                onClick={async () => {
+                  setSendingEmailDI(true);
+                  try {
+                    const josuneEmail = "aplicacionesbenicarlo@gmail.com"; 
+                    const clientEmail = diData.client_email?.trim();
+                    const destinatarios = clientEmail ? `${josuneEmail},${clientEmail}` : josuneEmail;
+                    
+                    await sendDocumentEmail({
+                      to_email: destinatarios,
+                      subject: `DI ${formatDINumber(diData.di_number as number)}`,
+                      message: `Enlace directo al Documento de Identificación: ${window.location.origin}/d/${diData.qr_token}`,
+                      document_url: `${window.location.origin}/d/${diData.qr_token}`,
+                      document_name: `DI_${formatDINumber(diData.di_number as number)}.pdf`
+                    });
+                    setEmailSentDI(true);
+                  } catch (error) {
+                    alert("Error al enviar el email.");
+                  } finally {
+                    setSendingEmailDI(false);
+                  }
+                }}>
+                {sendingEmailDI ? (
+                  <>⏳ ENVIANDO CORREOS...</>
+                ) : emailSentDI ? (
+                  <>✅ ENVIADO A {diData.client_email ? `CLIENTE Y ADMINISTRACIÓN` : 'ADMINISTRACIÓN'}</>
+                ) : (
+                  <><Mail size={18} style={{ marginRight: '0.5rem' }} /> ENVIAR POR EMAIL</>
+                )}
               </button>
             </div>
           </div>
@@ -717,8 +749,34 @@ const PickupFlow = () => {
               </button>
               <div className="pf-share-btns">
                 <button className="btn-outline pf-share-btn"
-                  onClick={() => sharePDF(abPdfUrl, `${formatABNumber(abData.albaran_number)}.pdf`)}>
+                  onClick={() => sharePDF(abPdfUrl, `${formatABNumber(abData.albaran_number as number)}.pdf`)}>
                   <Share2 size={18} /> Compartir / WhatsApp
+                </button>
+                <button 
+                  className="btn-outline pf-share-btn" 
+                  disabled={sendingEmailAB || emailSentAB}
+                  style={emailSentAB ? { borderColor: 'var(--color-success)', color: 'var(--color-success)' } : {}}
+                  onClick={async () => {
+                    setSendingEmailAB(true);
+                    try {
+                      const josuneEmail = "aplicacionesbenicarlo@gmail.com"; 
+                      const clientEmail = abData.client_email?.trim();
+                      const destinatarios = clientEmail ? `${josuneEmail},${clientEmail}` : josuneEmail;
+                      
+                      await sendDocumentEmail({
+                        to_email: destinatarios,
+                        subject: `Albarán de Recogida ${formatABNumber(abData.albaran_number as number)}`,
+                        message: `Adjunto enviamos el enlace al Albarán firmado.`,
+                        document_name: `Albaran_${formatABNumber(abData.albaran_number as number)}.pdf`
+                      });
+                      setEmailSentAB(true);
+                    } catch (error) {
+                      alert("Error al enviar el email.");
+                    } finally {
+                      setSendingEmailAB(false);
+                    }
+                  }}>
+                  {sendingEmailAB ? '⏳ Enviando...' : emailSentAB ? '✅ Correos Enviados' : <><Mail size={18} /> ENVIAR POR EMAIL</>}
                 </button>
               </div>
               <button className="btn-primary" onClick={handleSaveAB} disabled={isSaving}>

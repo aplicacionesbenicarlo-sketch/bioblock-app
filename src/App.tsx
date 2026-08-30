@@ -22,6 +22,9 @@ import Dashboard from './pages/Dashboard';
 import AdminOrdersNew from './pages/AdminOrdersNew';
 import DropoffFlow from './pages/DropoffFlow';
 import WeighFlow from './pages/WeighFlow';
+import { initEmailJS } from './lib/emailService';
+
+initEmailJS();
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, isLoading } = useAuthStore();

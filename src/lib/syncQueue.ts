@@ -16,7 +16,7 @@ export interface OfflineMovement {
 
 // Initialize local storage
 const movementStore = localforage.createInstance({
-  name: 'bioblock-offline',
+  name: 'biobloc-offline',
   storeName: 'movements'
 });
 

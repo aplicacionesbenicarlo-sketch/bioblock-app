@@ -12,7 +12,10 @@ const statusColors: Record<MockContainer['status'], string> = {
   'ENTREGADO': 'var(--color-text-main)',
   'PENDIENTE_RECOGIDA': 'var(--color-warning)',
   'INCIDENCIA': 'var(--color-error)',
-  'PENDIENTE_ENTREGA': '#0284c7' // blue
+  'PENDIENTE_ENTREGA': '#0284c7', // blue
+  'EN_BIOBLOC_PENDIENTE_TICKET': '#8b5cf6', // purple
+  'EN_BASE_BASCULA': '#a855f7', // purple
+  'EN_TRANSITO_GESTOR': '#f97316' // orange
 };
 
 const ContainersList = () => {
@@ -62,14 +65,13 @@ const ContainersList = () => {
   const handleEditOpen = (container: MockContainer, e: React.MouseEvent) => {
     e.stopPropagation();
     setEditingContainer(container);
-    setEditContainerType(container.type || '5M³');
+    setEditContainerType((container.type || '5M³') as ContainerType);
   };
 
   const handleEditSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingContainer) return;
-    const updated = { ...editingContainer, type: editContainerType };
-    await saveContainer(updated);
+    await saveContainer(editingContainer);
     setEditingContainer(null);
     await load();
   };
@@ -111,7 +113,7 @@ const ContainersList = () => {
         type: newContainerType,
         latitude: 40.416,
         longitude: 0.427,
-        address: 'Base Bioblock',
+        address: 'Base Biobloc',
         last_update: new Date().toISOString()
       };
       await saveContainer(newContainer);
@@ -273,19 +275,100 @@ const ContainersList = () => {
           backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000,
           display: 'flex', alignItems: 'center', justifyContent: 'center'
         }}>
-          <div className="card" style={{ padding: '2rem', width: '90%', maxWidth: '400px' }}>
+          <div className="card" style={{ padding: '2rem', width: '90%', maxWidth: '500px', maxHeight: '90vh', overflowY: 'auto' }}>
             <h3 style={{ marginBottom: '1rem', color: 'var(--color-primary)' }}>Editar Contenedor {editingContainer.public_code}</h3>
             <form onSubmit={handleEditSave}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Tipo de Contenedor (Tamaño)</label>
-              <select 
-                className="input-field" 
-                value={editContainerType} 
-                onChange={e => setEditContainerType(e.target.value as ContainerType)}
-              >
-                {CONTAINER_TYPES.map(type => (
-                  <option key={type} value={type}>{type}</option>
-                ))}
-              </select>
+              
+              {/* Bloque: Datos del Contenedor */}
+              <div style={{ marginBottom: '1.5rem', padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <h4 style={{ marginBottom: '0.75rem', fontSize: '0.9rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Datos del Contenedor</h4>
+                <div style={{ marginBottom: '0.5rem' }}>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Tipo de Contenedor (Tamaño)</label>
+                  <select 
+                    className="input-field" 
+                    value={editingContainer.type} 
+                    onChange={e => setEditingContainer({...editingContainer, type: e.target.value as ContainerType})}
+                  >
+                    {CONTAINER_TYPES.map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Bloque: Datos del Cliente */}
+              <div style={{ marginBottom: '1.5rem', padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <h4 style={{ marginBottom: '0.75rem', fontSize: '0.9rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Datos del Cliente / Obra</h4>
+                
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div style={{ marginBottom: '0.5rem', gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Nombre del Cliente / Razón Social</label>
+                    <input 
+                      type="text"
+                      className="input-field" 
+                      value={editingContainer.customer || ''} 
+                      onChange={e => setEditingContainer({...editingContainer, customer: e.target.value})}
+                      placeholder="Empresa o particular"
+                    />
+                  </div>
+
+                  <div style={{ marginBottom: '0.5rem' }}>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>CIF / NIF</label>
+                    <input 
+                      type="text"
+                      className="input-field" 
+                      value={editingContainer.customer_cif || ''} 
+                      onChange={e => setEditingContainer({...editingContainer, customer_cif: e.target.value})}
+                      placeholder="B12345678"
+                    />
+                  </div>
+
+                  <div style={{ marginBottom: '0.5rem', gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Dirección (Obra)</label>
+                    <input 
+                      type="text"
+                      className="input-field" 
+                      value={editingContainer.address || ''} 
+                      onChange={e => setEditingContainer({...editingContainer, address: e.target.value})}
+                      placeholder="Dirección completa"
+                    />
+                  </div>
+
+                  <div style={{ marginBottom: '0.5rem' }}>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Persona de Contacto</label>
+                    <input 
+                      type="text"
+                      className="input-field" 
+                      value={editingContainer.contact_name || ''} 
+                      onChange={e => setEditingContainer({...editingContainer, contact_name: e.target.value})}
+                      placeholder="Ej. Juan Gómez"
+                    />
+                  </div>
+
+                  <div style={{ marginBottom: '0.5rem' }}>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Teléfono</label>
+                    <input 
+                      type="text"
+                      className="input-field" 
+                      value={editingContainer.customer_phone || ''} 
+                      onChange={e => setEditingContainer({...editingContainer, customer_phone: e.target.value})}
+                      placeholder="Teléfono"
+                    />
+                  </div>
+
+                  <div style={{ marginBottom: '0.5rem', gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Email</label>
+                    <input 
+                      type="email"
+                      className="input-field" 
+                      value={editingContainer.customer_email || ''} 
+                      onChange={e => setEditingContainer({...editingContainer, customer_email: e.target.value})}
+                      placeholder="correo@empresa.com"
+                    />
+                  </div>
+                </div>
+              </div>
+
               <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', justifyContent: 'flex-end' }}>
                 <button type="button" className="btn-outline" onClick={() => setEditingContainer(null)}>Cancelar</button>
                 <button type="submit" className="btn-primary">Guardar</button>

@@ -43,10 +43,8 @@ const Home = () => {
       {/* Header */}
       <header className="home-header animate-fade-in">
         <div className="brand-logo">
-          <div className="brand-icon">
-            <Package size={22} color="white" />
-          </div>
-          <span className="brand-name">BIOBLOCK</span>
+          <img src="/logo.jpg" alt="BIOBLOC" style={{ height: '40px', width: 'auto', borderRadius: '4px', marginRight: '8px' }} />
+          <span className="brand-name">BIOBLOC</span>
         </div>
         <div className="greeting-block">
           <h2 className="greeting-text">{greeting}, {name} 👑</h2>

@@ -194,7 +194,7 @@ const ServiceDetail = () => {
         {/* PRINT ONLY HEADER */}
         <div className="print-only" style={{ display: 'none' }}>
           <div className="print-header">
-            <h1 style={{ color: '#166534', margin: '0 0 0.5rem 0' }}>BIOBLOCK</h1>
+            <h1 style={{ color: '#166534', margin: '0 0 0.5rem 0' }}>BIOBLOC</h1>
             <h2 style={{ margin: '0 0 0.25rem 0' }}>Gestión #{String(service.service_number).padStart(6, '0')}</h2>
             <p style={{ margin: 0, color: '#666' }}>
               Generado el: {fmtDate(new Date().toISOString())}
@@ -345,7 +345,7 @@ const ServiceDetail = () => {
             {!ticketPreview ? (
               <>
                 <p className="sd-ticket-hint">
-                  El contenedor ha llegado a BIOBLOCK. Fotografía el ticket de la báscula.
+                  El contenedor ha llegado a BIOBLOC. Fotografía el ticket de la báscula.
                 </p>
                 <input
                   ref={fileInputRef}
@@ -416,7 +416,7 @@ const ServiceDetail = () => {
             <strong>Servicio cerrado</strong>
             <p>Cerrado el {fmtDateShort(service.closed_at)} · por {service.closed_by || '—'}</p>
             <p style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem' }}>
-              El contenedor está de nuevo disponible en BIOBLOCK.
+              El contenedor está de nuevo disponible en BIOBLOC.
             </p>
           </div>
         </div>

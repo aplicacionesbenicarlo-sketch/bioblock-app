@@ -16,7 +16,7 @@ const GenerateQR = () => {
 
   const fullCode = getFullCode(containerNumber);
 
-  // La URL final que contendrá el QR (apuntando a la app de Bioblock)
+  // La URL final que contendrá el QR (apuntando a la app de Biobloc)
   // Reemplazar window.location.origin por el dominio de producción cuando se publique.
   const qrUrl = fullCode ? `${window.location.origin}/c/${fullCode}` : '';
 
@@ -60,7 +60,7 @@ const GenerateQR = () => {
               fgColor={"#000000"}
             />
             {/* Opcional: Nombre de empresa dentro del diseño para impresión */}
-            <div className="qr-brand-text">BIOBLOCK</div>
+            <div className="qr-brand-text">BIOBLOC</div>
           </div>
           
           <p className="text-sm text-center" style={{marginTop: '1rem', wordBreak: 'break-all'}}>

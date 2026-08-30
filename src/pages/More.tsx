@@ -115,7 +115,7 @@ const More = () => {
       </div>
 
       <div style={{ textAlign: 'center', marginTop: '3rem', color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>
-        <p>BIOBLOCK App v1.0.0 (MVP)</p>
+        <p>BIOBLOC App v1.0.0 (MVP)</p>
       </div>
     </div>
   );

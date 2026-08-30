@@ -34,7 +34,7 @@ const statusColors: Record<MockContainer['status'], string> = {
   'PENDIENTE_ENTREGA': '#0284c7',
   'EN_BASE_BASCULA': '#0891b2',
   'EN_TRANSITO_GESTOR': '#059669',
-  'EN_BIOBLOCK_PENDIENTE_TICKET': '#0891b2'
+  'EN_BIOBLOC_PENDIENTE_TICKET': '#0891b2'
 };
 
 const MapUpdater = ({ containers }: { containers: MockContainer[] }) => {

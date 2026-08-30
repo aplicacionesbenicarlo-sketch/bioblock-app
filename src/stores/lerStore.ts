@@ -13,11 +13,11 @@ export const useLerStore = create<LerState>((set, get) => ({
   lerCodes: DEFAULT_LER_CODES,
   
   initialize: () => {
-    const stored = localStorage.getItem('bioblock_ler_codes_v1');
+    const stored = localStorage.getItem('biobloc_ler_codes_v2');
     if (stored) {
       set({ lerCodes: JSON.parse(stored) });
     } else {
-      localStorage.setItem('bioblock_ler_codes_v1', JSON.stringify(DEFAULT_LER_CODES));
+      localStorage.setItem('biobloc_ler_codes_v2', JSON.stringify(DEFAULT_LER_CODES));
       set({ lerCodes: DEFAULT_LER_CODES });
     }
   },
@@ -25,7 +25,7 @@ export const useLerStore = create<LerState>((set, get) => ({
   addLerCode: (lerCode: LerCodeInfo) => {
     const current = get().lerCodes;
     const updated = [lerCode, ...current];
-    localStorage.setItem('bioblock_ler_codes_v1', JSON.stringify(updated));
+    localStorage.setItem('biobloc_ler_codes_v2', JSON.stringify(updated));
     set({ lerCodes: updated });
   },
 
@@ -35,7 +35,7 @@ export const useLerStore = create<LerState>((set, get) => ({
       const id = `${l.code}-${l.client || ''}-${l.description}`;
       return id !== uniqueId;
     });
-    localStorage.setItem('bioblock_ler_codes_v1', JSON.stringify(updated));
+    localStorage.setItem('biobloc_ler_codes_v2', JSON.stringify(updated));
     set({ lerCodes: updated });
   }
 }));

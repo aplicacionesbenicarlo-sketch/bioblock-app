@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, MapPin, Package, FileText, CheckCircle, Clock } from 'lucide-react';
+import { ChevronLeft, MapPin, Package, FileText, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
 import { getActiveService, getServiceHistory, getContainers, type Service } from '../lib/serviceStore';
 import { CONTAINER_STATUS_LABELS, OPERATORS } from '../lib/masterData';
 import { useAuthStore } from '../stores/authStore';
@@ -22,6 +22,7 @@ const ContainerDetail = () => {
 
   const [isLoading, setIsLoading] = useState(true);
   const [container, setContainer] = useState<any>(null);
+  const [allContainers, setAllContainers] = useState<any[]>([]);
   const [activeService, setActiveService] = useState<Service | null>(null);
   const [history, setHistory] = useState<Service[]>([]);
   
@@ -37,12 +38,18 @@ const ContainerDetail = () => {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [selectedAssignee, setSelectedAssignee] = useState<string>('ANY');
 
+  // Swap Modal State
+  const [showSwapModal, setShowSwapModal] = useState(false);
+  const [selectedSwapContainer, setSelectedSwapContainer] = useState('');
+  const [selectedDriverForSwap, setSelectedDriverForSwap] = useState('');
+
   useEffect(() => {
     const load = async () => {
       if (!id) return;
       setIsLoading(true);
       
       const containers = await getContainers();
+      setAllContainers(containers);
       const cont = containers.find(c => c.public_code === id);
       
       if (cont) {
@@ -99,7 +106,7 @@ const ContainerDetail = () => {
             <Package size={32} color="var(--color-primary)" />
             <div style={{ flex: 1 }}>
               <strong style={{ display: 'block', fontSize: '1.1rem', marginBottom: '0.2rem' }}>Planificar Entrega</strong>
-              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>El contenedor está en BIOBLOCK. Asignar orden a conductor.</p>
+              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>El contenedor está en BIOBLOC. Asignar orden a conductor.</p>
             </div>
             <button className="btn-primary cd-action-btn" onClick={() => navigate(`/admin/orders/new?container=${container.public_code}`)}>
               ASIGNAR ORDEN
@@ -134,12 +141,21 @@ const ContainerDetail = () => {
 
             <div className="cd-active-actions">
               {container.status === 'ENTREGADO' && isAdmin && (
-                <button 
-                  className="btn-warning cd-action-btn" 
-                  onClick={() => navigate(`/admin/orders/new?container=${container.public_code}`)}
-                >
-                  SOLICITAR RECOGIDA
-                </button>
+                <div style={{ display: 'flex', gap: '0.5rem', width: '100%', flexDirection: 'column' }}>
+                  <button 
+                    className="btn-warning cd-action-btn" 
+                    onClick={() => navigate(`/admin/orders/new?container=${container.public_code}`)}
+                  >
+                    SOLICITAR RECOGIDA
+                  </button>
+                  <button 
+                    className="btn-primary cd-action-btn" 
+                    style={{ backgroundColor: '#3b82f6' }}
+                    onClick={() => setShowSwapModal(true)}
+                  >
+                    CAMBIAR CONTENEDOR
+                  </button>
+                </div>
               )}
 
               {['PENDIENTE_RECOGIDA', 'PENDIENTE_ENTREGA'].includes(container.status) && (
@@ -349,6 +365,101 @@ const ContainerDetail = () => {
                     window.location.reload();
                   } catch (e) {
                     alert('Error al solicitar recogida');
+                  }
+                }}
+              >
+                Confirmar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL CAMBIO DE CONTENEDOR */}
+      {showSwapModal && (
+        <div className="modal-overlay">
+          <div className="modal-content animate-fade-in" style={{ maxWidth: '400px' }}>
+            <h3 style={{ color: 'var(--color-primary)', marginBottom: '1rem' }}>Cambio de Contenedor</h3>
+            <p style={{ color: 'var(--color-text-muted)', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
+              Se solicitará la recogida del contenedor actual (<strong>{container.public_code}</strong>) y se asignará la entrega de uno nuevo a la misma obra.
+            </p>
+            
+            <div className="pf-form-group">
+              <label>Nuevo Contenedor (Disponible):</label>
+              <select 
+                className="input-field" 
+                value={selectedSwapContainer}
+                onChange={e => setSelectedSwapContainer(e.target.value)}
+              >
+                <option value="">Selecciona un contenedor...</option>
+                {allContainers.filter(c => c.status === 'DISPONIBLE' && c.public_code !== container.public_code).map(c => (
+                  <option key={c.public_code} value={c.public_code}>{c.public_code}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="pf-form-group">
+              <label>Asignar Operación a:</label>
+              <select 
+                className="input-field" 
+                value={selectedDriverForSwap}
+                onChange={e => setSelectedDriverForSwap(e.target.value)}
+              >
+                <option value="">Selecciona un conductor...</option>
+                {conductors.map(c => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
+              <button 
+                className="btn-outline" 
+                style={{ flex: 1 }} 
+                onClick={() => setShowSwapModal(false)}
+              >
+                Cancelar
+              </button>
+              <button 
+                className="btn-primary" 
+                style={{ flex: 1 }}
+                disabled={!selectedSwapContainer || !selectedDriverForSwap}
+                onClick={async () => {
+                  try {
+                    const { updateService, updateContainerStatus, createService } = await import('../lib/serviceStore');
+                    
+                    // 1. Marcar actual para recogida
+                    await updateService(activeService!.id, { 
+                      pickup_requested_at: new Date().toISOString(),
+                      assigned_pickup_to: selectedDriverForSwap,
+                      pickup_destination: 'TRAIMED',
+                      notes: `CAMBIO POR: ${selectedSwapContainer}`
+                    });
+                    await updateContainerStatus(container.public_code, 'PENDIENTE_RECOGIDA');
+
+                    // 2. Crear nuevo servicio de entrega para el nuevo contenedor
+                    await createService({
+                      container_id: selectedSwapContainer,
+                      container_code: selectedSwapContainer,
+                      customer_name: activeService!.customer_name,
+                      customer_cif: activeService!.customer_cif,
+                      site_name: activeService!.site_name,
+                      site_address: activeService!.site_address,
+                      site_city: activeService!.site_city,
+                      site_province: activeService!.site_province,
+                      contact_name: activeService!.contact_name,
+                      contact_phone: activeService!.contact_phone,
+                      assigned_delivery_to: selectedDriverForSwap,
+                      status: 'PENDIENTE_ENTREGA',
+                      notes: `CAMBIO POR: ${container.public_code}`
+                    } as any);
+                    await updateContainerStatus(selectedSwapContainer, 'PENDIENTE_ENTREGA', undefined, undefined, activeService!.customer_name || undefined, activeService!.site_address || undefined);
+                    
+                    alert('Cambio de contenedor planificado correctamente.');
+                    window.location.reload();
+                  } catch (e) {
+                    console.error(e);
+                    alert('Error al planificar cambio de contenedor');
                   }
                 }}
               >

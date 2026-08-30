@@ -2,6 +2,7 @@ export const CONTAINER_TYPES = [
   '2M³',
   '5M³',
   '9M³',
+  '10M³',
   '17M³',
   '25M³',
   '40M³'
@@ -13,6 +14,7 @@ export const containerTypeColors: Record<ContainerType, string> = {
   '2M³': '#fef08a', // Yellow
   '5M³': '#bbf7d0', // Green
   '9M³': '#bfdbfe', // Blue
+  '10M³': '#a5f3fc', // Cyan
   '17M³': '#e9d5ff', // Purple
   '25M³': '#fed7aa', // Orange
   '40M³': '#fecaca', // Red
@@ -21,12 +23,16 @@ export const containerTypeColors: Record<ContainerType, string> = {
 export interface MockContainer {
   id: string;
   public_code: string;
-  status: 'DISPONIBLE' | 'ENTREGADO' | 'PENDIENTE_RECOGIDA' | 'INCIDENCIA' | 'PENDIENTE_ENTREGA' | 'EN_BASE_BASCULA' | 'EN_TRANSITO_GESTOR' | 'EN_BIOBLOCK_PENDIENTE_TICKET';
+  status: 'DISPONIBLE' | 'ENTREGADO' | 'PENDIENTE_RECOGIDA' | 'INCIDENCIA' | 'PENDIENTE_ENTREGA' | 'EN_BASE_BASCULA' | 'EN_TRANSITO_GESTOR' | 'EN_BIOBLOC_PENDIENTE_TICKET';
   type: ContainerType | string;
   latitude: number;
   longitude: number;
   customer?: string;
+  customer_cif?: string;
   address?: string;
+  contact_name?: string;
+  customer_phone?: string;
+  customer_email?: string;
   last_update?: string;
 }
 
@@ -38,7 +44,7 @@ export const mockContainers: MockContainer[] = [
     type: '5M³',
     latitude: 40.416,
     longitude: 0.427,
-    address: 'Base Bioblock (Pol. Collet)',
+    address: 'Base Biobloc (Pol. Collet)',
     last_update: new Date().toISOString()
   },
   {

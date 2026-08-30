@@ -43,7 +43,7 @@ const Dashboard = () => {
   const [completedServices, setCompletedServices] = useState<any[]>([]);
   const [allDocs, setAllDocs] = useState<ServiceDocument[]>([]);
 
-  const [filter, setFilter] = useState<'ALL' | 'DISPONIBLE' | 'ENTREGADO' | 'PENDIENTE_RECOGIDA' | 'INCIDENCIA' | 'EN_TRAIMED'>('ALL');
+  const [filter, setFilter] = useState<'ALL' | 'DISPONIBLE' | 'ENTREGADO' | 'PENDIENTE_RECOGIDA' | 'INCIDENCIA' | 'EN_TRAIMED' | 'BASCULA'>('ALL');
   const [search, setSearch] = useState('');
 
   useEffect(() => {
@@ -201,7 +201,7 @@ const Dashboard = () => {
         {/* PRINT ONLY HEADER */}
         <div className="print-only" style={{ display: 'none' }}>
           <div className="print-header">
-            <h1 style={{ color: '#166534', margin: '0 0 0.5rem 0' }}>BIOBLOCK</h1>
+            <h1 style={{ color: '#166534', margin: '0 0 0.5rem 0' }}>BIOBLOC</h1>
             <h2 style={{ margin: '0 0 0.25rem 0' }}>Dashboard de Operaciones</h2>
             <p style={{ margin: 0, color: '#666' }}>
               Listado: {filter === 'EN_TRAIMED' ? 'Entregados a Traimed' : filter} | 
@@ -452,7 +452,7 @@ const Dashboard = () => {
                                     {renderBadge(c.status)}
                                   </td>
                                   <td style={{ padding: '1rem 0.5rem' }}>
-                                    <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--color-text-main)' }}>{c.customer || 'Base BIOBLOCK'}</div>
+                                    <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--color-text-main)' }}>{c.customer || 'Base BIOBLOC'}</div>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.1rem' }}>
                                       <MapPin size={12} /> {c.address || 'Pol. Collet'}
                                     </div>

@@ -9,7 +9,7 @@ export const exportContainersToPDF = (containers: MockContainer[]) => {
   const doc = new jsPDF();
   
   doc.setFontSize(18);
-  doc.text('Listado de Contenedores - BIOBLOCK', 14, 22);
+  doc.text('Listado de Contenedores - BIOBLOC', 14, 22);
   
   doc.setFontSize(11);
   doc.text(`Fecha: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
@@ -27,10 +27,10 @@ export const exportContainersToPDF = (containers: MockContainer[]) => {
     head: [['Código', 'Estado', 'Cliente / Empresa', 'Ubicación', 'Últ. Act.']],
     body: tableData,
     theme: 'grid',
-    headStyles: { fillColor: [22, 101, 52] }, // Verde BIOBLOCK
+    headStyles: { fillColor: [22, 101, 52] }, // Verde BIOBLOC
   });
 
-  doc.save('Listado_Contenedores_Bioblock.pdf');
+  doc.save('Listado_Contenedores_Biobloc.pdf');
 };
 
 export const exportContainersToExcel = (containers: MockContainer[]) => {
@@ -59,5 +59,5 @@ export const exportContainersToExcel = (containers: MockContainer[]) => {
   ];
 
   XLSX.utils.book_append_sheet(workbook, worksheet, "Contenedores");
-  XLSX.writeFile(workbook, "Listado_Contenedores_Bioblock.xlsx");
+  XLSX.writeFile(workbook, "Listado_Contenedores_Biobloc.xlsx");
 };
