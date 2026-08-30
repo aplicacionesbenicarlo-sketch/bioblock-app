@@ -87,7 +87,13 @@ const Layout = () => {
       <nav className="bottom-nav">
         {isAdmin ? (
           // Admin mobile nav (simple row)
-          currentNav.map(({ to, icon: Icon, label, end }) => (
+          [
+            { to: '/', icon: Home, label: 'Inicio', end: true },
+            { to: '/workers', icon: Users, label: 'Personal', end: false },
+            { to: '/containers', icon: Box, label: 'Contenedores', end: false },
+            { to: '/pickups', icon: ClipboardList, label: 'Órdenes', end: false },
+            { to: '/more', icon: Menu, label: 'Más', end: false },
+          ].map(({ to, icon: Icon, label, end }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
               <Icon size={22} />
               <span>{label}</span>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Settings, User, Bell, HelpCircle, LogOut, Database } from 'lucide-react';
+import { Settings, User, Bell, HelpCircle, LogOut, Database, Tag } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import localforage from 'localforage';
 
@@ -66,28 +66,52 @@ const More = () => {
         ))}
 
         {isAdmin && (
-          <button 
-            onClick={handleResetData}
-            className="card" 
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'space-between',
-              padding: '1.25rem',
-              border: 'none',
-              background: 'white',
-              width: '100%',
-              cursor: 'pointer',
-              textAlign: 'left',
-              marginTop: '1rem',
-              color: 'var(--color-error)'
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontWeight: 500 }}>
-              <Database size={20} />
-              Borrar base de datos local (App a 0)
-            </div>
-          </button>
+          <>
+            <button 
+              onClick={() => navigate('/ler-codes')}
+              className="card" 
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'space-between',
+                padding: '1.25rem',
+                border: 'none',
+                background: 'white',
+                width: '100%',
+                cursor: 'pointer',
+                textAlign: 'left',
+                marginTop: '1rem',
+                color: 'var(--color-primary)'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontWeight: 500 }}>
+                <Tag size={20} />
+                Gestionar Códigos LER
+              </div>
+            </button>
+            <button 
+              onClick={handleResetData}
+              className="card" 
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'space-between',
+                padding: '1.25rem',
+                border: 'none',
+                background: 'white',
+                width: '100%',
+                cursor: 'pointer',
+                textAlign: 'left',
+                marginTop: '1rem',
+                color: 'var(--color-error)'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontWeight: 500 }}>
+                <Database size={20} />
+                Borrar base de datos local (App a 0)
+              </div>
+            </button>
+          </>
         )}
 
         <button 
