@@ -7,9 +7,8 @@
 import localforage from 'localforage';
 import { supabase } from './supabase';
 
-// Detectar modo mock (Supabase no configurado)
-const IS_MOCK = (import.meta.env.VITE_SUPABASE_URL || '').includes('dummy')
-  || !import.meta.env.VITE_SUPABASE_URL;
+// La app usa localforage (localStorage) para todos los datos de contenedores y servicios
+const IS_MOCK = true;
 
 // ── Stores de localforage ─────────────────────────────────
 export const servicesStore = localforage.createInstance({ name: 'biobloc', storeName: 'services' });
