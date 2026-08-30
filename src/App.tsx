@@ -41,13 +41,21 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 const App = () => {
-  const { initialize, isLoading } = useAuthStore();
+  const { initialize, isLoading, user } = useAuthStore();
   const initLerStore = useLerStore(state => state.initialize);
 
   useEffect(() => {
     initialize();
     initLerStore();
   }, [initialize, initLerStore]);
+
+  useEffect(() => {
+    if (user?.email === 'josune_movil@bioblock.com') {
+      document.body.classList.add('force-mobile-view');
+    } else {
+      document.body.classList.remove('force-mobile-view');
+    }
+  }, [user]);
 
   if (isLoading) {
     return <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center' }}>Cargando...</div>;

@@ -10,6 +10,7 @@ export interface UserProfile {
 // Usuarios de prueba iniciales
 const INITIAL_USERS: UserProfile[] = [
   { id: '1', email: 'admin@bioblock.com', role: 'admin', name: 'JOSUNE' },
+  { id: '5', email: 'josune_movil@bioblock.com', role: 'admin', name: 'JOSUNE (Modo Móvil)' },
   { id: '2', email: 'ismael@bioblock.com', role: 'conductor', name: 'ISMAEL' },
   { id: '3', email: 'javier@bioblock.com', role: 'conductor', name: 'XAVI' },
   { id: '4', email: 'jesus@bioblock.com', role: 'conductor', name: 'JESUS' }
